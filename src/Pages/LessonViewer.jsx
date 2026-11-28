@@ -213,13 +213,15 @@ export const LessonViewer = ({ lessonData, paginated = false, onExitPreview, isP
 
     if ((paginated || isRevisionQuiz) && lesson.blocks && lesson.blocks.length > 0) {
         return (
-            <PaginatedViewer 
-                lesson={lesson} 
-                topicId={topicId} 
-                isPreview={isPreview} 
-                userId={user?.id} 
-                onExitPreview={onExitPreview} 
-            />
+            <LessonErrorBoundary resetKey={lesson.id}>
+                <PaginatedViewer 
+                    lesson={lesson} 
+                    topicId={topicId} 
+                    isPreview={isPreview} 
+                    userId={user?.id} 
+                    onExitPreview={onExitPreview} 
+                />
+            </LessonErrorBoundary>
         );
     }
 
@@ -331,6 +333,12 @@ function PaginatedViewer({ lesson, topicId, isPreview, userId, onExitPreview }) 
         }
     });
 
+    const [isExamSubmitted, setIsExamSubmitted] = useState(false);
+    const [isSubmittingExam, setIsSubmittingExam] = useState(false);
+    const [examResults, setExamResults] = useState(null);
+    const [submitError, setSubmitError] = useState(null);
+    const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
+
     useEffect(() => {
         if (isFullPaper && lesson?.id && Object.keys(paperAnswers).length > 0 && !isExamSubmitted) {
             try {
@@ -340,12 +348,6 @@ function PaginatedViewer({ lesson, topicId, isPreview, userId, onExitPreview }) 
             }
         }
     }, [paperAnswers, isFullPaper, lesson?.id, examStorageKey, isExamSubmitted]);
-
-    const [isExamSubmitted, setIsExamSubmitted] = useState(false);
-    const [isSubmittingExam, setIsSubmittingExam] = useState(false);
-    const [examResults, setExamResults] = useState(null);
-    const [submitError, setSubmitError] = useState(null);
-    const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
 
     // ── Exam Countdown Timer ──────────────────────────────────────────────────
     const timerStorageKey = `vlearn_exam_timer_${lesson?.id}`;
